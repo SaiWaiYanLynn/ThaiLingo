@@ -1,11 +1,11 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ConnectedPhraseRow } from '@/components/ConnectedPhraseRow';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorNote } from '@/components/ErrorNote';
 import { Icon } from '@/components/Icon';
-import { emergencyNumbers, getPhrasesByTopic, getTopic } from '@/data/content';
+import { emergencyNumbers, getPhrasesByTopic, getSubtopics, getTopic } from '@/data/content';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
 import { colors, minTarget, radius, spacing } from '@/theme/tokens';
 
@@ -13,9 +13,11 @@ import { colors, minTarget, radius, spacing } from '@/theme/tokens';
 export default function TopicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const topic = getTopic(id);
+  const router = useRouter();
   const { error } = useScreenSpeech();
 
   if (!topic) return <EmptyState icon="questionmark.circle" message="Topic not found." />;
+  const subtopics = getSubtopics(topic.id);
   const phrases = getPhrasesByTopic(topic.id);
 
   return (
@@ -23,6 +25,18 @@ export default function TopicScreen() {
       <Stack.Screen options={{ title: topic.name }} />
       {topic.id === 'emergency' ? <EmergencyNumbers /> : null}
       <ErrorNote message={error} />
+      {subtopics.map((s) => (
+        <Pressable
+          key={s.id}
+          onPress={() => router.push({ pathname: '/topic/[id]', params: { id: s.id } })}
+          accessibilityRole="button"
+          accessibilityLabel={`${s.name}, ${getPhrasesByTopic(s.id).length} words`}
+          style={({ pressed }) => [styles.subtopic, { opacity: pressed ? 0.85 : 1 }]}>
+          <Text style={styles.subtopicName}>{s.name}</Text>
+          <Text style={styles.subtopicCount}>{getPhrasesByTopic(s.id).length}</Text>
+          <Icon name="chevron.right" size={14} color={colors.textMuted} />
+        </Pressable>
+      ))}
       {phrases.map((p) => (
         <ConnectedPhraseRow key={p.id} phrase={p} />
       ))}
@@ -54,6 +68,19 @@ function EmergencyNumbers() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  subtopic: {
+    minHeight: minTarget + 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.lg,
+  },
+  subtopicName: { flex: 1, fontSize: 17, fontWeight: '600', color: colors.text },
+  subtopicCount: { fontSize: 15, color: colors.textMuted },
   emergency: {
     backgroundColor: colors.surface,
     borderRadius: radius.card,

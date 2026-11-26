@@ -1,9 +1,10 @@
-export type TopicId = 'greetings' | 'taxi' | 'food' | 'market' | 'directions' | 'emergency';
+export type TopicId = string;
 
 export interface Topic {
   id: TopicId;
   name: string;
-  icon: string; // SF Symbol name
+  icon?: string; // SF Symbol name, set on top-level topics
+  parentId?: string; // set on subtopics, for example the Words subcategories
   order: number;
 }
 

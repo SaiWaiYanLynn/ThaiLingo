@@ -1,22 +1,30 @@
-import raw from './phrases.json';
+import rawPhrases from './phrases.json';
+import rawWords from './words.json';
 import type { ContentFile, Phrase, Topic, TopicId } from './types';
 
 // The JSON is imported once at build time; every helper reads from memory.
-const content = raw as ContentFile;
+// phrases.json holds the top-level topics and their phrases. words.json holds the Words subcategories.
+const files = [rawPhrases, rawWords] as ContentFile[];
 
-const topics: Topic[] = [...content.topics].sort((a, b) => a.order - b.order);
-const phrases: Phrase[] = [...content.phrases];
+const allTopics: Topic[] = files.flatMap((f) => f.topics).sort((a, b) => a.order - b.order);
+const phrases: Phrase[] = files.flatMap((f) => f.phrases);
 const phraseById = new Map(phrases.map((p) => [p.id, p]));
 
+// Top-level topics only, in display order.
 export function getTopics(): Topic[] {
-  return topics;
+  return allTopics.filter((t) => !t.parentId);
+}
+
+// Subtopics of a group such as Words, in display order.
+export function getSubtopics(parentId: string): Topic[] {
+  return allTopics.filter((t) => t.parentId === parentId);
 }
 
 export function getTopic(id: string): Topic | undefined {
-  return topics.find((t) => t.id === id);
+  return allTopics.find((t) => t.id === id);
 }
 
-export function getPhrasesByTopic(topicId: TopicId | string): Phrase[] {
+export function getPhrasesByTopic(topicId: TopicId): Phrase[] {
   return phrases.filter((p) => p.topicId === topicId).sort((a, b) => a.order - b.order);
 }
 
@@ -25,7 +33,7 @@ export function getPhrase(id: string): Phrase | undefined {
 }
 
 export function getAllPhrases(): Phrase[] {
-  return topics.flatMap((t) => getPhrasesByTopic(t.id));
+  return allTopics.flatMap((t) => getPhrasesByTopic(t.id));
 }
 
 export function isKnownPhraseId(id: string): boolean {

@@ -18,7 +18,7 @@ describe('searchPhrases', () => {
   });
 
   it('returns every phrase for an empty query', () => {
-    expect(searchPhrases(all, '   ')).toHaveLength(30);
+    expect(searchPhrases(all, '   ')).toHaveLength(all.length);
   });
 
   it('returns nothing when there is no match', () => {

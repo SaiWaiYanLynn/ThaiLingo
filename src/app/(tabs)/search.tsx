@@ -12,7 +12,7 @@ import { useScreenSpeech } from '@/hooks/useScreenSpeech';
 import { colors, minTarget, radius, spacing } from '@/theme/tokens';
 import { searchPhrases } from '@/utils/search';
 
-// FR-10: filter all 30 phrases by English, romanization or Thai as the user types.
+// FR-10: filter all phrases and words by English, romanization or Thai as the user types.
 export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');

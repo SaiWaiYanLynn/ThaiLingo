@@ -1,6 +1,6 @@
 # ThaiLingo
 
-Survive Thailand in 30 phrases. ThaiLingo is an offline English-to-Thai phrasebook for iPhone, built with React Native and Expo. Team: Wai Yan Lynn and Pyae Sone.
+Thai phrases and words for travelers. ThaiLingo is an offline English-to-Thai phrasebook for iPhone, built with React Native and Expo. Team: Wai Yan Lynn and Pyae Sone.
 
 ## Run the app on your iPhone
 
@@ -32,19 +32,19 @@ npx expo lint       # ESLint
 | `src/app/` | Screens. Each file is a route (Expo Router). |
 | `src/components/` | Reusable UI: phrase row, topic card, buttons. |
 | `src/context/` | Favorites, settings and speech state. |
-| `src/data/` | `phrases.json` (all 30 phrases), types, helpers, validation. |
+| `src/data/` | `phrases.json` (topics and phrases), `words.json` (the 50 Words subcategories), types, helpers, validation. |
 | `src/storage/` | Safe AsyncStorage read and write. |
 | `src/theme/` | Design tokens and typography. |
 | `__tests__/` | Jest tests. |
 
-To change a phrase, edit `src/data/phrases.json` only. The tests check that there are 6 topics and 30 phrases.
+To change a phrase, edit `src/data/phrases.json`. To change a word, edit `src/data/words.json`. The tests check that ids are unique, every topic holds phrases, and the Words group has 50 subcategories.
 
 ## Requirement status
 
 | ID | Feature | Status |
 | --- | --- | --- |
 | FR-01 | First-launch introduction | Built |
-| FR-02 | Home grid of six topics | Built |
+| FR-02 | Home grid of topics (11 topics, including Words with 50 subcategories) | Built |
 | FR-03 | Topic phrase list | Built |
 | FR-04 | Phrase card content | Built |
 | FR-05 | Audio, one phrase at a time | Built with text-to-speech |

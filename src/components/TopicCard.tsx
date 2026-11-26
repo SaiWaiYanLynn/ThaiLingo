@@ -7,31 +7,32 @@ import { colors, radius, spacing } from '@/theme/tokens';
 interface Props {
   topic: Topic;
   count: number;
+  countLabel: string; // for example 'phrases' or 'topics'
   labelSize: number;
   onPress: () => void;
 }
 
-export function TopicCard({ topic, count, labelSize, onPress }: Props) {
+export function TopicCard({ topic, count, countLabel, labelSize, onPress }: Props) {
   const danger = topic.id === 'emergency';
   const fg = danger ? colors.onPrimary : colors.primary;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${topic.name}, ${count} phrases`}
+      accessibilityLabel={`${topic.name}, ${count} ${countLabel}`}
       style={({ pressed }) => [
         styles.card,
         danger && styles.danger,
         { opacity: pressed ? 0.85 : 1 },
       ]}>
       <View style={[styles.iconWrap, danger && styles.iconWrapDanger]}>
-        <Icon name={topic.icon} size={28} color={fg} />
+        {topic.icon ? <Icon name={topic.icon} size={28} color={fg} /> : null}
       </View>
       <Text style={[styles.name, { fontSize: labelSize + 3, color: danger ? colors.onPrimary : colors.text }]}>
         {topic.name}
       </Text>
       <Text style={[styles.count, { fontSize: labelSize - 1, color: danger ? colors.onPrimary : colors.textMuted }]}>
-        {count} phrases
+        {count} {countLabel}
       </Text>
     </Pressable>
   );

@@ -23,7 +23,7 @@ export default function OnboardingScreen() {
       </Pressable>
       <View style={styles.body}>
         <Text style={styles.logo}>ThaiLingo</Text>
-        <Text style={styles.tagline}>Survive Thailand in 30 phrases.</Text>
+        <Text style={styles.tagline}>Thai phrases and words for travelers.</Text>
         <View style={styles.points}>
           {POINTS.map((p) => (
             <View key={p.title} style={styles.point}>
