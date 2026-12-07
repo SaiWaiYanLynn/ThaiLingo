@@ -35,3 +35,40 @@ export function parseStatusUpdate(input: unknown): Parsed<Status> {
   }
   return { ok: true, value: status as Status };
 }
+
+export interface PhrasePatch {
+  thai?: string;
+  romanization?: string;
+  literal?: string;
+  meaningEn?: string;
+}
+
+const MAX_FIELD_LENGTH = 200;
+const ROMANIZATION = /^[a-z' /-]+$/;
+
+// Admin edit of one phrase. Every field is optional, but at least one must be present.
+export function parsePhrasePatch(input: unknown): Parsed<PhrasePatch> {
+  if (typeof input !== 'object' || input === null) return { ok: false, error: 'Body must be a JSON object' };
+  const body = input as Record<string, unknown>;
+  const patch: PhrasePatch = {};
+  const fields: [keyof PhrasePatch, string][] = [
+    ['thai', 'thai'],
+    ['romanization', 'romanization'],
+    ['literal', 'literal'],
+    ['meaningEn', 'meaningEn'],
+  ];
+  for (const [key, name] of fields) {
+    const value = body[name];
+    if (value === undefined) continue;
+    if (typeof value !== 'string') return { ok: false, error: `${name} must be text` };
+    const trimmed = value.trim();
+    if (trimmed.length === 0 && key !== 'literal') return { ok: false, error: `${name} is empty` };
+    if (trimmed.length > MAX_FIELD_LENGTH) return { ok: false, error: `${name} is too long` };
+    if (key === 'romanization' && !ROMANIZATION.test(trimmed)) {
+      return { ok: false, error: 'romanization must use lowercase letters, spaces and hyphens' };
+    }
+    patch[key] = trimmed;
+  }
+  if (Object.keys(patch).length === 0) return { ok: false, error: 'Nothing to update' };
+  return { ok: true, value: patch };
+}

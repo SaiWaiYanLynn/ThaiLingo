@@ -8,7 +8,9 @@
     "db:local": "wrangler d1 migrations apply thailingo --local",
     "db:remote": "wrangler d1 migrations apply thailingo --remote",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed:local": "node scripts/seed.mjs && wrangler d1 execute thailingo --local --file=seed/content.sql",
+    "seed:remote": "node scripts/seed.mjs && wrangler d1 execute thailingo --remote --file=seed/content.sql"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261119.1",
