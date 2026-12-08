@@ -4,6 +4,7 @@ import { AppState, Platform } from 'react-native';
 
 import { useSettings } from '@/context/SettingsContext';
 import type { SpeechSpeed } from '@/data/types';
+import { useI18n } from '@/i18n';
 
 // Audio uses the phone's Thai text-to-speech voice instead of recordings (team decision, see DECISIONS.md).
 const LANGUAGE = 'th-TH';
@@ -22,16 +23,13 @@ interface SpeechValue {
 
 const SpeechContext = createContext<SpeechValue | null>(null);
 
-export const VOICE_MISSING_MESSAGE =
-  Platform.OS === 'ios'
-    ? 'Audio is not available. Add a Thai voice in iPhone Settings > Accessibility > Spoken Content > Voices.'
-    : 'Audio is not available. Add a Thai voice in your phone settings under Text-to-speech output.';
-
 export function SpeechProvider({ children }: { children: ReactNode }) {
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [voiceStatus, setVoiceStatus] = useState<ThaiVoiceStatus>('unknown');
   const playingRef = useRef<string | null>(null);
+  const { t } = useI18n();
+  const voiceMissing = t(Platform.OS === 'ios' ? 'voiceMissingIos' : 'voiceMissingOther');
   const rate = SPEECH_RATES[useSettings().settings.speechSpeed];
 
   const setPlaying = (id: string | null) => {
@@ -72,7 +70,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       void Speech.stop();
       if (voiceStatus === 'missing') {
         setPlaying(null);
-        setError(VOICE_MISSING_MESSAGE);
+        setError(voiceMissing);
         return;
       }
       setError(null);
@@ -88,15 +86,15 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
           onStopped: finish,
           onError: () => {
             finish();
-            setError(VOICE_MISSING_MESSAGE);
+            setError(voiceMissing);
           },
         });
       } catch {
         finish();
-        setError(VOICE_MISSING_MESSAGE);
+        setError(voiceMissing);
       }
     },
-    [stop, voiceStatus, rate],
+    [stop, voiceStatus, rate, voiceMissing],
   );
 
   const value = useMemo<SpeechValue>(

@@ -2,18 +2,21 @@ import { NotoSansThai_400Regular, NotoSansThai_700Bold, useFonts } from '@expo-g
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { FavoritesProvider, useFavorites } from '@/context/FavoritesContext';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 import { SpeechProvider } from '@/context/SpeechContext';
+import { loadSavedContent, syncContent } from '@/services/contentSync';
+import { useI18n } from '@/i18n';
 import { useColors } from '@/theme/useTheme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootNavigator() {
   const colors = useColors();
+  const { t } = useI18n();
   const dark = useColorScheme() === 'dark';
   const base = dark ? DarkTheme : DefaultTheme;
   const navigationTheme = {
@@ -47,7 +50,7 @@ function RootNavigator() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="topic/[id]" options={{ title: '' }} />
           <Stack.Screen name="phrase/[id]" options={{ title: '' }} />
-          <Stack.Screen name="feedback/[id]" options={{ title: 'Report a problem' }} />
+          <Stack.Screen name="feedback/[id]" options={{ title: t('reportTitle') }} />
           <Stack.Screen
             name="show/[id]"
             options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
@@ -61,14 +64,29 @@ function RootNavigator() {
   );
 }
 
+// Loads the saved content before anything reads it, then looks for a newer version.
+// Favorites must load after this, or a favorite that exists only in the downloaded content would be dropped.
+function ContentGate({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    loadSavedContent().finally(() => {
+      setReady(true);
+      void syncContent();
+    });
+  }, []);
+  return ready ? children : null;
+}
+
 export default function RootLayout() {
   return (
-    <SettingsProvider>
-      <FavoritesProvider>
-        <SpeechProvider>
-          <RootNavigator />
-        </SpeechProvider>
-      </FavoritesProvider>
-    </SettingsProvider>
+    <ContentGate>
+      <SettingsProvider>
+        <FavoritesProvider>
+          <SpeechProvider>
+            <RootNavigator />
+          </SpeechProvider>
+        </FavoritesProvider>
+      </SettingsProvider>
+    </ContentGate>
   );
 }

@@ -3,29 +3,46 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { useSettings } from '@/context/SettingsContext';
+import { LANGUAGES, useI18n } from '@/i18n';
 import { minTarget, radius, spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 
 const POINTS = [
-  { icon: 'speaker.wave.2.fill', title: 'Listen', text: 'Hear each phrase in Thai, even with no internet.' },
-  { icon: 'heart.fill', title: 'Save', text: 'Keep the phrases you need most in Favorites.' },
-  { icon: 'person.wave.2.fill', title: 'Show', text: 'Show the Thai text in big letters for a local to read.' },
-];
+  { icon: 'speaker.wave.2.fill', title: 'listen', text: 'listenText' },
+  { icon: 'heart.fill', title: 'save', text: 'saveText' },
+  { icon: 'person.wave.2.fill', title: 'show', text: 'showText' },
+] as const;
 
 // FR-01: shown on first launch only. Start and Skip both finish onboarding.
 export default function OnboardingScreen() {
   const { styles, colors } = useStyles();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
-  const { completeOnboarding } = useSettings();
+  const { completeOnboarding, settings, setLanguage } = useSettings();
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + spacing.xxl, paddingBottom: insets.bottom + spacing.lg }]}>
       <Pressable onPress={completeOnboarding} accessibilityRole="button" style={styles.skip}>
-        <Text style={styles.skipText}>Skip</Text>
+        <Text style={styles.skipText}>{t('skip')}</Text>
       </Pressable>
       <View style={styles.body}>
         <Text style={styles.logo}>ThaiLingo</Text>
-        <Text style={styles.tagline}>Thai phrases and words for travelers.</Text>
+        <Text style={styles.tagline}>{t('tagline')}</Text>
+        <View style={styles.languages} accessibilityRole="radiogroup">
+          {LANGUAGES.map((l) => {
+            const selected = settings.language === l.value;
+            return (
+              <Pressable
+                key={l.value}
+                onPress={() => setLanguage(l.value)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                style={[styles.language, selected && styles.languageSelected]}>
+                <Text style={[styles.languageText, selected && styles.languageTextSelected]}>{l.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
         <View style={styles.points}>
           {POINTS.map((p) => (
             <View key={p.title} style={styles.point}>
@@ -33,15 +50,15 @@ export default function OnboardingScreen() {
                 <Icon name={p.icon} size={22} color={colors.primary} />
               </View>
               <View style={styles.pointText}>
-                <Text style={styles.pointTitle}>{p.title}</Text>
-                <Text style={styles.pointBody}>{p.text}</Text>
+                <Text style={styles.pointTitle}>{t(p.title)}</Text>
+                <Text style={styles.pointBody}>{t(p.text)}</Text>
               </View>
             </View>
           ))}
         </View>
       </View>
       <Pressable onPress={completeOnboarding} accessibilityRole="button" style={styles.start}>
-        <Text style={styles.startText}>Start</Text>
+        <Text style={styles.startText}>{t('start')}</Text>
       </Pressable>
     </View>
   );
@@ -63,5 +80,17 @@ const useStyles = createStyles((colors) =>
   pointBody: { fontSize: 15, color: colors.textMuted },
   start: { minHeight: minTarget + 8, borderRadius: radius.round, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   startText: { color: colors.onPrimary, fontSize: 18, fontWeight: '700' },
+  languages: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.xl },
+  language: {
+    minHeight: minTarget,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.round,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  languageSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  languageText: { color: colors.text, fontSize: 15 },
+  languageTextSelected: { color: colors.onPrimary, fontWeight: '700' },
 }),
 );

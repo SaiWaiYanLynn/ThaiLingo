@@ -6,25 +6,27 @@ import { ErrorNote } from '@/components/ErrorNote';
 import { ThaiText } from '@/components/ThaiText';
 import { getPhrase } from '@/data/content';
 import { MAX_MESSAGE_LENGTH, submitFeedback, type FeedbackKind } from '@/services/feedback';
+import { useI18n, type UiKey } from '@/i18n';
 import { minTarget, radius, spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 
-const KINDS: { value: FeedbackKind; label: string }[] = [
-  { value: 'wrong_translation', label: 'Wrong translation' },
-  { value: 'wrong_romanization', label: 'Wrong pronunciation text' },
-  { value: 'other', label: 'Something else' },
+const KINDS: { value: FeedbackKind; label: UiKey }[] = [
+  { value: 'wrong_translation', label: 'wrongTranslation' },
+  { value: 'wrong_romanization', label: 'wrongRoman' },
+  { value: 'other', label: 'other' },
 ];
 
 const ERRORS = {
-  not_configured: 'Feedback is not set up yet.',
-  network: 'No internet connection. Try again when you are online.',
-  rate_limited: 'You sent many reports. Please try again in an hour.',
-  server: 'The server did not accept the report. Try again later.',
+  not_configured: 'fbNotConfigured',
+  network: 'fbNetwork',
+  rate_limited: 'fbRate',
+  server: 'fbServer',
 } as const;
 
 // Report a problem with one phrase. The report goes to the Supabase backend.
 export default function FeedbackScreen() {
   const { styles, colors } = useStyles();
+  const { t, meaning } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const phrase = getPhrase(id);
@@ -43,34 +45,34 @@ export default function FeedbackScreen() {
     const result = await submitFeedback({ phraseId: phrase.id, kind, message });
     setSending(false);
     if (result.ok) setSent(true);
-    else setError(ERRORS[result.reason]);
+    else setError(t(ERRORS[result.reason]));
   }
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Stack.Screen options={{ title: 'Report a problem' }} />
+      <Stack.Screen options={{ title: t('reportTitle') }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag">
         {phrase ? (
           <View style={styles.phrase}>
-            <Text style={styles.english}>{phrase.meaning.en}</Text>
+            <Text style={styles.english}>{meaning(phrase)}</Text>
             <ThaiText size={24}>{phrase.thai}</ThaiText>
           </View>
         ) : (
-          <Text style={styles.english}>Phrase not found.</Text>
+          <Text style={styles.english}>{t('phraseNotFound')}</Text>
         )}
 
         {sent ? (
           <View style={styles.thanks} accessibilityRole="alert">
-            <Text style={styles.thanksTitle}>Thank you!</Text>
-            <Text style={styles.thanksText}>Your report was sent. It helps us fix the phrasebook.</Text>
+            <Text style={styles.thanksTitle}>{t('thankYou')}</Text>
+            <Text style={styles.thanksText}>{t('sentBody')}</Text>
             <Pressable onPress={() => router.back()} accessibilityRole="button" style={styles.primary}>
-              <Text style={styles.primaryText}>Done</Text>
+              <Text style={styles.primaryText}>{t('done')}</Text>
             </Pressable>
           </View>
         ) : (
           <>
-            <Text style={styles.label}>What is wrong?</Text>
+            <Text style={styles.label}>{t('whatWrong')}</Text>
             <View style={styles.kinds}>
               {KINDS.map((k) => {
                 const active = k.value === kind;
@@ -81,13 +83,13 @@ export default function FeedbackScreen() {
                     accessibilityRole="radio"
                     accessibilityState={{ selected: active }}
                     style={[styles.kind, active && styles.kindActive]}>
-                    <Text style={[styles.kindText, active && styles.kindTextActive]}>{k.label}</Text>
+                    <Text style={[styles.kindText, active && styles.kindTextActive]}>{t(k.label)}</Text>
                   </Pressable>
                 );
               })}
             </View>
 
-            <Text style={styles.label}>Tell us more</Text>
+            <Text style={styles.label}>{t('tellMore')}</Text>
             <TextInput
               value={message}
               onChangeText={setMessage}
@@ -95,10 +97,10 @@ export default function FeedbackScreen() {
               returnKeyType="done"
               submitBehavior="blurAndSubmit"
               maxLength={MAX_MESSAGE_LENGTH}
-              placeholder="For example: a Thai person says this is more polite."
+              placeholder={t('placeholder')}
               placeholderTextColor={colors.textMuted}
               style={styles.input}
-              accessibilityLabel="Describe the problem"
+              accessibilityLabel={t('tellMore')}
             />
             <ErrorNote message={error} />
             <Pressable
@@ -106,7 +108,7 @@ export default function FeedbackScreen() {
               disabled={!canSend}
               accessibilityRole="button"
               style={[styles.primary, !canSend && styles.disabled]}>
-              <Text style={styles.primaryText}>{sending ? 'Sending...' : 'Send report'}</Text>
+              <Text style={styles.primaryText}>{t(sending ? 'sending' : 'send')}</Text>
             </Pressable>
           </>
         )}

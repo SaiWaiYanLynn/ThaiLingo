@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { getAllPhrases } from '@/data/content';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
+import { useI18n } from '@/i18n';
 import { minTarget, radius, spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 import { searchPhrases } from '@/utils/search';
@@ -16,31 +17,32 @@ import { searchPhrases } from '@/utils/search';
 // FR-10: filter all phrases and words by English, romanization or Thai as the user types.
 export default function SearchScreen() {
   const { styles, colors } = useStyles();
+  const { t, meaning } = useI18n();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const { error } = useScreenSpeech();
-  const results = useMemo(() => searchPhrases(getAllPhrases(), query), [query]);
+  const results = useMemo(() => searchPhrases(getAllPhrases(), query, meaning), [query, meaning]);
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + spacing.lg }]}>
       <View style={styles.header}>
-        <ScreenTitle>Search</ScreenTitle>
+        <ScreenTitle>{t('search')}</ScreenTitle>
         <View style={styles.field}>
           <Icon name="magnifyingglass" size={18} color={colors.textMuted} />
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="English, romanization or Thai"
+            placeholder={t('searchHint')}
             placeholderTextColor={colors.textMuted}
             style={styles.input}
             autoCorrect={false}
             autoCapitalize="none"
             returnKeyType="search"
             clearButtonMode="never"
-            accessibilityLabel="Search phrases"
+            accessibilityLabel={t('searchLabel')}
           />
           {query ? (
-            <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Clear search" style={styles.clear}>
+            <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={t('clearSearch')} style={styles.clear}>
               <Icon name="xmark.circle.fill" size={20} color={colors.textMuted} />
             </Pressable>
           ) : null}
@@ -54,7 +56,7 @@ export default function SearchScreen() {
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 96 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        ListEmptyComponent={<EmptyState icon="text.magnifyingglass" message="No phrases found" />}
+        ListEmptyComponent={<EmptyState icon="text.magnifyingglass" message={t('noResults')} />}
       />
     </View>
   );

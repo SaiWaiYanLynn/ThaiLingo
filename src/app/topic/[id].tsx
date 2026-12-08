@@ -7,24 +7,26 @@ import { ErrorNote } from '@/components/ErrorNote';
 import { Icon } from '@/components/Icon';
 import { emergencyNumbers, getPhrasesByTopic, getSubtopics, getTopic } from '@/data/content';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
+import { useI18n } from '@/i18n';
 import { minTarget, radius, spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 
 // FR-03 topic phrase list, FR-12 emergency numbers.
 export default function TopicScreen() {
   const { styles, colors } = useStyles();
+  const { t, topicName } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const topic = getTopic(id);
   const router = useRouter();
   const { error } = useScreenSpeech();
 
-  if (!topic) return <EmptyState icon="questionmark.circle" message="Topic not found." />;
+  if (!topic) return <EmptyState icon="questionmark.circle" message={t('topicNotFound')} />;
   const subtopics = getSubtopics(topic.id);
   const phrases = getPhrasesByTopic(topic.id);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: topic.name }} />
+      <Stack.Screen options={{ title: topicName(topic) }} />
       {topic.id === 'emergency' ? <EmergencyNumbers /> : null}
       <ErrorNote message={error} />
       {subtopics.map((s) => (
@@ -32,9 +34,9 @@ export default function TopicScreen() {
           key={s.id}
           onPress={() => router.push({ pathname: '/topic/[id]', params: { id: s.id } })}
           accessibilityRole="button"
-          accessibilityLabel={`${s.name}, ${getPhrasesByTopic(s.id).length} words`}
+          accessibilityLabel={`${topicName(s)}, ${t('wordsCount', { n: getPhrasesByTopic(s.id).length })}`}
           style={({ pressed }) => [styles.subtopic, { opacity: pressed ? 0.85 : 1 }]}>
-          <Text style={styles.subtopicName}>{s.name}</Text>
+          <Text style={styles.subtopicName}>{topicName(s)}</Text>
           <Text style={styles.subtopicCount}>{getPhrasesByTopic(s.id).length}</Text>
           <Icon name="chevron.right" size={14} color={colors.textMuted} />
         </Pressable>
@@ -48,19 +50,20 @@ export default function TopicScreen() {
 
 function EmergencyNumbers() {
   const { styles, colors } = useStyles();
+  const { t } = useI18n();
   return (
     <View style={styles.emergency}>
-      <Text style={styles.emergencyTitle}>Emergency numbers in Thailand</Text>
+      <Text style={styles.emergencyTitle}>{t('emergencyTitle')}</Text>
       {emergencyNumbers.map((e) => (
         <Pressable
           key={e.number}
           // Opens the dialer with the number filled in. It never calls automatically.
           onPress={() => Linking.openURL(`tel:${e.number}`).catch(() => {})}
           accessibilityRole="button"
-          accessibilityLabel={`Call ${e.label}, ${e.number}`}
+          accessibilityLabel={`${t('call')} ${t(e.key)}, ${e.number}`}
           style={styles.numberRow}>
           <Icon name="phone.fill" size={18} color={colors.danger} />
-          <Text style={styles.numberLabel}>{e.label}</Text>
+          <Text style={styles.numberLabel}>{t(e.key)}</Text>
           <Text style={styles.number}>{e.number}</Text>
         </Pressable>
       ))}

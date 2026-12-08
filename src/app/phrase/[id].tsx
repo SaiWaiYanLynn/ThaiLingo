@@ -12,12 +12,14 @@ import { useSettings } from '@/context/SettingsContext';
 import { getPhrase, getTopic } from '@/data/content';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
 import { useTextSizes } from '@/hooks/useTextSizes';
+import { useI18n } from '@/i18n';
 import { minTarget, radius, spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 
 // FR-06 phrase detail.
 export default function PhraseDetailScreen() {
   const { styles, colors } = useStyles();
+  const { t, meaning, topicName, language } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const phrase = getPhrase(id);
@@ -26,46 +28,48 @@ export default function PhraseDetailScreen() {
   const { isFavorite, toggle } = useFavorites();
   const { playingId, toggle: togglePlay, error } = useScreenSpeech();
 
-  if (!phrase) return <EmptyState icon="questionmark.circle" message="Phrase not found." />;
-  const en = phrase.meaning.en;
+  if (!phrase) return <EmptyState icon="questionmark.circle" message={t('phraseNotFound')} />;
+  const text = meaning(phrase);
+  const topic = getTopic(phrase.topicId);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: getTopic(phrase.topicId)?.name ?? '' }} />
+      <Stack.Screen options={{ title: topic ? topicName(topic) : '' }} />
       <View style={styles.card}>
-        <Text style={[styles.english, { fontSize: sizes.english + 2 }]}>{en}</Text>
+        <Text style={[styles.english, { fontSize: sizes.english + 2 }]}>{text}</Text>
         <ThaiText size={sizes.thaiDetail} bold style={styles.center}>
           {phrase.thai}
         </ThaiText>
         {settings.showRomanization ? (
           <Text style={[styles.roman, { fontSize: sizes.romanization + 2 }]}>{phrase.romanization}</Text>
         ) : null}
-        {phrase.literal ? (
+        {/* The word-by-word line is in English, so it is shown to English readers only. */}
+        {phrase.literal && language === 'en' ? (
           <View style={styles.literalBox}>
-            <Text style={styles.literalLabel}>Word by word</Text>
+            <Text style={styles.literalLabel}>{t('wordByWord')}</Text>
             <Text style={[styles.literal, { fontSize: sizes.romanization + 2 }]}>{phrase.literal}</Text>
           </View>
         ) : null}
         <View style={styles.actions}>
-          <PlayButton large playing={playingId === phrase.id} onPress={() => togglePlay(phrase.id, phrase.thai)} label={en} />
-          <HeartButton active={isFavorite(phrase.id)} onPress={() => toggle(phrase.id)} label={en} />
+          <PlayButton large playing={playingId === phrase.id} onPress={() => togglePlay(phrase.id, phrase.thai)} label={text} />
+          <HeartButton active={isFavorite(phrase.id)} onPress={() => toggle(phrase.id)} label={text} />
         </View>
       </View>
       <ErrorNote message={error} />
       <Pressable
         onPress={() => router.push({ pathname: '/show/[id]', params: { id: phrase.id } })}
         accessibilityRole="button"
-        accessibilityHint="Shows the Thai phrase in large letters for a local person to read"
+        accessibilityHint={t('showHint')}
         style={({ pressed }) => [styles.show, { opacity: pressed ? 0.85 : 1 }]}>
         <Icon name="person.wave.2.fill" size={22} color={colors.onPrimary} />
-        <Text style={styles.showText}>Show to local</Text>
+        <Text style={styles.showText}>{t('showToLocal')}</Text>
       </Pressable>
       <Pressable
         onPress={() => router.push({ pathname: '/feedback/[id]', params: { id: phrase.id } })}
         accessibilityRole="button"
-        accessibilityHint="Opens a form to report a problem with this phrase"
+        accessibilityHint={t('report')}
         style={styles.report}>
-        <Text style={styles.reportText}>Report a problem with this phrase</Text>
+        <Text style={styles.reportText}>{t('report')}</Text>
       </Pressable>
     </ScrollView>
   );

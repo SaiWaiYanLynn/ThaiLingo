@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { ThaiText } from '@/components/ThaiText';
 import { getPhrase } from '@/data/content';
+import { useI18n } from '@/i18n';
 import { minTarget, spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 import { baseSizes } from '@/theme/typography';
@@ -14,6 +15,7 @@ import { baseSizes } from '@/theme/typography';
 // FR-07: full-screen Thai text for a local person to read. The screen stays awake while open.
 export default function ShowToLocalScreen() {
   const { styles, colors } = useStyles();
+  const { t, meaning } = useI18n();
   useKeepAwake();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -26,10 +28,10 @@ export default function ShowToLocalScreen() {
       <Pressable
         onPress={() => router.back()}
         accessibilityRole="button"
-        accessibilityLabel="Back to phrase"
+        accessibilityLabel={t('back')}
         style={styles.close}>
         <Icon name="xmark" size={18} color={colors.showText} />
-        <Text style={styles.closeText}>Back</Text>
+        <Text style={styles.closeText}>{t('back')}</Text>
       </Pressable>
       <View style={styles.center}>
         {phrase ? (
@@ -44,10 +46,10 @@ export default function ShowToLocalScreen() {
             {phrase.thai}
           </ThaiText>
         ) : (
-          <Text style={styles.english}>Phrase not found.</Text>
+          <Text style={styles.english}>{t('phraseNotFound')}</Text>
         )}
       </View>
-      {phrase ? <Text style={styles.english}>{phrase.meaning.en}</Text> : null}
+      {phrase ? <Text style={styles.english}>{meaning(phrase)}</Text> : null}
     </View>
   );
 }

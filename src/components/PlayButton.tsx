@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { useI18n } from '@/i18n';
 import { minTarget, radius } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 
@@ -13,12 +14,13 @@ interface Props {
 
 export function PlayButton({ playing, onPress, label, large }: Props) {
   const { styles, colors } = useStyles();
+  const { t } = useI18n();
   const size = large ? 72 : minTarget;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${playing ? 'Stop audio' : 'Play audio'}: ${label}`}
+      accessibilityLabel={`${t(playing ? 'stopAudio' : 'playAudio')}: ${label}`}
       hitSlop={4}
       style={({ pressed }) => [
         styles.button,

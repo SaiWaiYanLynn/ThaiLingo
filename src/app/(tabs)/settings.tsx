@@ -6,67 +6,79 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { useFavorites } from '@/context/FavoritesContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useSpeech } from '@/context/SpeechContext';
+import { getContentVersion } from '@/data/content';
 import type { SpeechSpeed, TextSize, ThemeChoice } from '@/data/types';
+import { LANGUAGES, useI18n, type UiKey } from '@/i18n';
 import { minTarget, radius, spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 
-const SIZES: { value: TextSize; label: string }[] = [
-  { value: 'small', label: 'Small' },
-  { value: 'normal', label: 'Normal' },
-  { value: 'large', label: 'Large' },
+const SIZES: { value: TextSize; label: UiKey }[] = [
+  { value: 'small', label: 'small' },
+  { value: 'normal', label: 'normal' },
+  { value: 'large', label: 'large' },
 ];
 
-const THEMES: { value: ThemeChoice; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+const THEMES: { value: ThemeChoice; label: UiKey }[] = [
+  { value: 'system', label: 'system' },
+  { value: 'light', label: 'light' },
+  { value: 'dark', label: 'dark' },
 ];
 
-const SPEEDS: { value: SpeechSpeed; label: string }[] = [
-  { value: 'slow', label: 'Slow' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'fast', label: 'Fast' },
+const SPEEDS: { value: SpeechSpeed; label: UiKey }[] = [
+  { value: 'slow', label: 'slow' },
+  { value: 'medium', label: 'medium' },
+  { value: 'fast', label: 'fast' },
 ];
 
 // FR-11: romanization, text size, reset favorites, About.
 export default function SettingsScreen() {
   const { styles, colors } = useStyles();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
-  const { settings, setShowRomanization, setTextSize, setTheme, setSpeechSpeed } = useSettings();
+  const { settings, setShowRomanization, setTextSize, setTheme, setSpeechSpeed, setLanguage } = useSettings();
   const { ids, clear } = useFavorites();
   const { voiceStatus } = useSpeech();
 
+  const labelled = <T extends string>(options: { value: T; label: UiKey }[]) =>
+    options.map((o) => ({ value: o.value, label: t(o.label) }));
+  const version = getContentVersion();
+
   const confirmReset = () =>
-    Alert.alert('Reset favorites?', 'This removes all saved phrases. You cannot undo this.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Reset', style: 'destructive', onPress: clear },
+    Alert.alert(t('resetTitle'), t('resetBody'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('reset'), style: 'destructive', onPress: clear },
     ]);
 
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + 96 }]}>
-      <ScreenTitle>Settings</ScreenTitle>
+      <ScreenTitle>{t('settings')}</ScreenTitle>
+
+      <View style={styles.card}>
+        <Text style={styles.label}>{t('language')}</Text>
+        <Segmented options={LANGUAGES} value={settings.language} onChange={setLanguage} />
+      </View>
 
       <View style={styles.card}>
         <View style={styles.row}>
-          <Text style={styles.label}>Show romanization</Text>
+          <Text style={styles.label}>{t('showRomanization')}</Text>
           <Switch
             value={settings.showRomanization}
             onValueChange={setShowRomanization}
             trackColor={{ true: colors.primary, false: colors.border }}
-            accessibilityLabel="Show romanization"
+            accessibilityLabel={t('showRomanization')}
           />
         </View>
         <View style={styles.divider} />
-        <Text style={[styles.label, styles.padTop]}>Text size</Text>
-        <Segmented options={SIZES} value={settings.textSize} onChange={setTextSize} />
+        <Text style={[styles.label, styles.padTop]}>{t('textSize')}</Text>
+        <Segmented options={labelled(SIZES)} value={settings.textSize} onChange={setTextSize} />
         <View style={styles.divider} />
-        <Text style={[styles.label, styles.padTop]}>Appearance</Text>
-        <Segmented options={THEMES} value={settings.theme} onChange={setTheme} />
+        <Text style={[styles.label, styles.padTop]}>{t('appearance')}</Text>
+        <Segmented options={labelled(THEMES)} value={settings.theme} onChange={setTheme} />
         <View style={styles.divider} />
-        <Text style={[styles.label, styles.padTop]}>Speech speed</Text>
-        <Segmented options={SPEEDS} value={settings.speechSpeed} onChange={setSpeechSpeed} />
+        <Text style={[styles.label, styles.padTop]}>{t('speechSpeed')}</Text>
+        <Segmented options={labelled(SPEEDS)} value={settings.speechSpeed} onChange={setSpeechSpeed} />
       </View>
 
       <View style={styles.card}>
@@ -75,23 +87,22 @@ export default function SettingsScreen() {
           disabled={ids.length === 0}
           accessibilityRole="button"
           style={[styles.row, ids.length === 0 && styles.disabled]}>
-          <Text style={[styles.label, { color: colors.danger }]}>Reset favorites</Text>
-          <Text style={styles.muted}>{ids.length} saved</Text>
+          <Text style={[styles.label, { color: colors.danger }]}>{t('resetFavorites')}</Text>
+          <Text style={styles.muted}>{t('saved', { n: ids.length })}</Text>
         </Pressable>
       </View>
 
-      <Text style={styles.section}>About</Text>
+      <Text style={styles.section}>{t('about')}</Text>
       <View style={styles.card}>
-        <Text style={styles.about}>ThaiLingo version {Constants.expoConfig?.version ?? '1.0.0'}</Text>
+        <Text style={styles.about}>{t('version', { v: Constants.expoConfig?.version ?? '1.0.0' })}</Text>
         <Text style={styles.about}>
-          Audio uses your phone&apos;s Thai text-to-speech voice
-          {voiceStatus === 'missing' ? ' (no Thai voice found on this phone)' : ''}.
+          {t('contentSource', { x: version === null ? t('builtIn') : t('onlineVersion', { n: version }) })}
         </Text>
-        <Text style={styles.about}>
-          The phrases are checked against trusted sources, but not by a native Thai speaker.
-        </Text>
-        <Text style={styles.about}>Romanization is approximate. Listen to the audio.</Text>
-        <Text style={styles.about}>Made by Wai Yan Lynn and Pyae Sone.</Text>
+        <Text style={styles.about}>{t('audioAbout')}</Text>
+        {voiceStatus === 'missing' ? <Text style={styles.about}>{t('noThaiVoice')}</Text> : null}
+        <Text style={styles.about}>{t('accuracy')}</Text>
+        <Text style={styles.about}>{t('romanApprox')}</Text>
+        <Text style={styles.about}>{t('madeBy')}</Text>
       </View>
     </ScrollView>
   );

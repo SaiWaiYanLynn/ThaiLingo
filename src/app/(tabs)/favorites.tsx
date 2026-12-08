@@ -10,12 +10,14 @@ import { useFavorites } from '@/context/FavoritesContext';
 import { getPhrase } from '@/data/content';
 import type { Phrase } from '@/data/types';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
+import { useI18n } from '@/i18n';
 import { spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 
 // FR-09: favorite phrases, with an empty state.
 export default function FavoritesScreen() {
   const { styles } = useStyles();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { ids } = useFavorites();
@@ -25,7 +27,7 @@ export default function FavoritesScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top + spacing.lg }]}>
       <View style={styles.header}>
-        <ScreenTitle>Favorites</ScreenTitle>
+        <ScreenTitle>{t('favorites')}</ScreenTitle>
         <ErrorNote message={error} />
       </View>
       <FlatList
@@ -36,8 +38,8 @@ export default function FavoritesScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="heart"
-            message="No favorites yet. Tap the heart on a phrase to save it here."
-            actionLabel="Browse topics"
+            message={t('noFavorites')}
+            actionLabel={t('browseTopics')}
             onAction={() => router.navigate('/')}
           />
         }

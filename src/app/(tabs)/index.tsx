@@ -8,12 +8,14 @@ import { TopicCard } from '@/components/TopicCard';
 import { useSettings } from '@/context/SettingsContext';
 import { getPhrasesByTopic, getSubtopics, getTopics } from '@/data/content';
 import { useTextSizes } from '@/hooks/useTextSizes';
+import { useI18n } from '@/i18n';
 import { spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 
 // FR-02: topics in a two-column grid.
 export default function HomeScreen() {
   const { styles, colors } = useStyles();
+  const { t, topicName } = useI18n();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const sizes = useTextSizes();
@@ -32,12 +34,12 @@ export default function HomeScreen() {
         <Pressable
           onPress={() => setTheme(dark ? 'light' : 'dark')}
           accessibilityRole="button"
-          accessibilityLabel={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          accessibilityLabel={t(dark ? 'toLight' : 'toDark')}
           style={styles.themeButton}>
           <Icon name={dark ? 'sun.max.fill' : 'moon.fill'} size={22} color={colors.primary} />
         </Pressable>
       </View>
-      <Text style={[styles.tagline, { fontSize: sizes.english }]}>Thai phrases and words for travelers.</Text>
+      <Text style={[styles.tagline, { fontSize: sizes.english }]}>{t('tagline')}</Text>
       <View style={styles.grid}>
         {rows.map((row) => (
           <View key={row[0].id} style={styles.row}>
@@ -47,8 +49,12 @@ export default function HomeScreen() {
                 <TopicCard
                   key={topic.id}
                   topic={topic}
-                  count={subtopics > 0 ? subtopics : getPhrasesByTopic(topic.id).length}
-                  countLabel={subtopics > 0 ? 'topics' : 'phrases'}
+                  name={topicName(topic)}
+                  countText={
+                    subtopics > 0
+                      ? t('topicsCount', { n: subtopics })
+                      : t('phrasesCount', { n: getPhrasesByTopic(topic.id).length })
+                  }
                   labelSize={sizes.label}
                   onPress={() => router.push({ pathname: '/topic/[id]', params: { id: topic.id } })}
                 />

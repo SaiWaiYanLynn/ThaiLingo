@@ -4,6 +4,7 @@ import { HeartButton } from '@/components/HeartButton';
 import { PlayButton } from '@/components/PlayButton';
 import { ThaiText } from '@/components/ThaiText';
 import type { Phrase } from '@/data/types';
+import { useI18n } from '@/i18n';
 import { radius, spacing } from '@/theme/tokens';
 import { createStyles } from '@/theme/useTheme';
 import type { SizeKey } from '@/theme/typography';
@@ -22,17 +23,18 @@ interface Props {
 // Three separate tap areas: text opens detail, play plays audio, heart toggles favorite (spec 8.5).
 export function PhraseRow({ phrase, sizes, showRomanization, playing, favorite, onOpen, onPlay, onToggleFavorite }: Props) {
   const { styles } = useStyles();
-  const en = phrase.meaning.en;
+  const { t, meaning } = useI18n();
+  const text = meaning(phrase);
   return (
     <View style={styles.row}>
-      <PlayButton playing={playing} onPress={onPlay} label={en} />
+      <PlayButton playing={playing} onPress={onPlay} label={text} />
       <Pressable
         onPress={onOpen}
         style={styles.text}
         accessibilityRole="button"
-        accessibilityHint="Opens the phrase details"
+        accessibilityHint={t('openDetails')}
         testID={`phrase-open-${phrase.id}`}>
-        <Text style={[styles.english, { fontSize: sizes.english }]}>{en}</Text>
+        <Text style={[styles.english, { fontSize: sizes.english }]}>{text}</Text>
         <ThaiText size={sizes.thaiCard}>{phrase.thai}</ThaiText>
         {showRomanization ? (
           <Text testID="romanization" style={[styles.roman, { fontSize: sizes.romanization }]}>
@@ -40,7 +42,7 @@ export function PhraseRow({ phrase, sizes, showRomanization, playing, favorite, 
           </Text>
         ) : null}
       </Pressable>
-      <HeartButton active={favorite} onPress={onToggleFavorite} label={en} />
+      <HeartButton active={favorite} onPress={onToggleFavorite} label={text} />
     </View>
   );
 }

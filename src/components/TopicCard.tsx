@@ -7,13 +7,13 @@ import { createStyles } from '@/theme/useTheme';
 
 interface Props {
   topic: Topic;
-  count: number;
-  countLabel: string; // for example 'phrases' or 'topics'
+  name: string; // topic name in the user's language
+  countText: string; // for example '5 phrases'
   labelSize: number;
   onPress: () => void;
 }
 
-export function TopicCard({ topic, count, countLabel, labelSize, onPress }: Props) {
+export function TopicCard({ topic, name, countText, labelSize, onPress }: Props) {
   const { styles, colors } = useStyles();
   const danger = topic.id === 'emergency';
   const fg = danger ? colors.onPrimary : colors.primary;
@@ -21,7 +21,7 @@ export function TopicCard({ topic, count, countLabel, labelSize, onPress }: Prop
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${topic.name}, ${count} ${countLabel}`}
+      accessibilityLabel={`${name}, ${countText}`}
       style={({ pressed }) => [
         styles.card,
         danger && styles.danger,
@@ -31,10 +31,10 @@ export function TopicCard({ topic, count, countLabel, labelSize, onPress }: Prop
         {topic.icon ? <Icon name={topic.icon} size={28} color={fg} /> : null}
       </View>
       <Text style={[styles.name, { fontSize: labelSize + 3, color: danger ? colors.onPrimary : colors.text }]}>
-        {topic.name}
+        {name}
       </Text>
       <Text style={[styles.count, { fontSize: labelSize - 1, color: danger ? colors.onPrimary : colors.textMuted }]}>
-        {count} {countLabel}
+        {countText}
       </Text>
     </Pressable>
   );

@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { Appearance } from 'react-native';
 
-import type { Settings, SpeechSpeed, TextSize, ThemeChoice } from '@/data/types';
+import type { Language, Settings, SpeechSpeed, TextSize, ThemeChoice } from '@/data/types';
+import { LANGUAGES, LanguageContext } from '@/i18n';
 import { KEYS, readJSON, writeJSON } from '@/storage/storage';
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: 'en',
   showRomanization: true,
   textSize: 'normal',
   theme: 'system',
@@ -24,7 +26,8 @@ export function isValidSettings(v: unknown): boolean {
     TEXT_SIZES.includes(s.textSize as TextSize) &&
     // Settings saved by an older version have no theme or speed. They are still valid.
     (s.theme === undefined || THEMES.includes(s.theme)) &&
-    (s.speechSpeed === undefined || SPEEDS.includes(s.speechSpeed))
+    (s.speechSpeed === undefined || SPEEDS.includes(s.speechSpeed)) &&
+    (s.language === undefined || LANGUAGES.some((l) => l.value === s.language))
   );
 }
 
@@ -36,6 +39,7 @@ interface SettingsValue {
   setTextSize: (value: TextSize) => void;
   setTheme: (value: ThemeChoice) => void;
   setSpeechSpeed: (value: SpeechSpeed) => void;
+  setLanguage: (value: Language) => void;
   completeOnboarding: () => void;
 }
 
@@ -85,6 +89,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setTextSize: (textSize) => update({ textSize }),
       setTheme: (theme) => update({ theme }),
       setSpeechSpeed: (speechSpeed) => update({ speechSpeed }),
+      setLanguage: (language) => update({ language }),
       completeOnboarding: () => {
         setOnboarded(true);
         void writeJSON(KEYS.onboarded, true);
@@ -93,7 +98,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [loaded, settings, onboarded, update],
   );
 
-  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
+  return (
+    <SettingsContext.Provider value={value}>
+      <LanguageContext.Provider value={settings.language}>{children}</LanguageContext.Provider>
+    </SettingsContext.Provider>
+  );
 }
 
 export function useSettings(): SettingsValue {

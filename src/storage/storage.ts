@@ -4,6 +4,7 @@ export const KEYS = {
   favorites: 'thailingo:favorites',
   settings: 'thailingo:settings',
   onboarded: 'thailingo:onboarded',
+  content: 'thailingo:content',
 } as const;
 
 // Reads JSON safely. Returns the fallback when the value is missing, corrupt or storage fails (FR-14).

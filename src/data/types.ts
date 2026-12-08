@@ -24,7 +24,10 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 
 export type SpeechSpeed = 'slow' | 'medium' | 'fast';
 
+export type Language = 'en' | 'zh' | 'ar' | 'my';
+
 export interface Settings {
+  language: Language;
   showRomanization: boolean;
   textSize: TextSize;
   theme: ThemeChoice;
