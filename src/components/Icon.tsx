@@ -27,6 +27,7 @@ const MATERIAL: Record<string, string> = {
   'questionmark.circle': 'help',
   magnifyingglass: 'search',
   'text.magnifyingglass': 'search',
+  'chevron.left': 'chevron_left',
   'chevron.right': 'chevron_right',
   'speaker.wave.2.fill': 'volume_up',
   'sun.max.fill': 'light_mode',

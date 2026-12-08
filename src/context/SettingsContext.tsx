@@ -5,6 +5,7 @@ import { Appearance } from 'react-native';
 import type { Language, Settings, SpeechSpeed, TextSize, ThemeChoice } from '@/data/types';
 import { LANGUAGES, LanguageContext } from '@/i18n';
 import { KEYS, readJSON, writeJSON } from '@/storage/storage';
+import { restartApp, setLayoutDirection } from '@/utils/rtl';
 
 export const DEFAULT_SETTINGS: Settings = {
   language: 'en',
@@ -58,7 +59,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       readJSON<boolean>(KEYS.onboarded, false, (v) => typeof v === 'boolean'),
     ]).then(([s, o]) => {
       if (!active) return;
-      setSettings({ ...DEFAULT_SETTINGS, ...s });
+      const saved = { ...DEFAULT_SETTINGS, ...s };
+      // No restart here, so a direction that does not stick can never cause a restart loop.
+      setLayoutDirection(saved.language);
+      setSettings(saved);
       setOnboarded(o);
       setLoaded(true);
     });
@@ -89,7 +93,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setTextSize: (textSize) => update({ textSize }),
       setTheme: (theme) => update({ theme }),
       setSpeechSpeed: (speechSpeed) => update({ speechSpeed }),
-      setLanguage: (language) => update({ language }),
+      setLanguage: (language) => {
+        update({ language });
+        // Restart only on the user's own choice, and only after the choice is saved.
+        if (setLayoutDirection(language)) void writeJSON(KEYS.settings, { ...settings, language }).then(restartApp);
+      },
       completeOnboarding: () => {
         setOnboarded(true);
         void writeJSON(KEYS.onboarded, true);

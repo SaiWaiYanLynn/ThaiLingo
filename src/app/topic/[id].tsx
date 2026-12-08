@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ConnectedPhraseRow } from '@/components/ConnectedPhraseRow';
 import { EmptyState } from '@/components/EmptyState';
@@ -38,7 +38,7 @@ export default function TopicScreen() {
           style={({ pressed }) => [styles.subtopic, { opacity: pressed ? 0.85 : 1 }]}>
           <Text style={styles.subtopicName}>{topicName(s)}</Text>
           <Text style={styles.subtopicCount}>{getPhrasesByTopic(s.id).length}</Text>
-          <Icon name="chevron.right" size={14} color={colors.textMuted} />
+          <Icon name={I18nManager.isRTL ? 'chevron.left' : 'chevron.right'} size={14} color={colors.textMuted} />
         </Pressable>
       ))}
       {phrases.map((p) => (

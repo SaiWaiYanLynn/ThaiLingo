@@ -1,9 +1,9 @@
 import { NotoSansThai_400Regular, NotoSansThai_700Bold, useFonts } from '@expo-google-fonts/noto-sans-thai';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { I18nManager, useColorScheme } from 'react-native';
 
 import { FavoritesProvider, useFavorites } from '@/context/FavoritesContext';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
@@ -36,31 +36,33 @@ function RootNavigator() {
   if (!ready) return null;
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <StatusBar style={dark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerTintColor: colors.primary,
-          headerStyle: { backgroundColor: colors.background },
-          headerShadowVisible: false,
-          headerBackButtonDisplayMode: 'minimal',
-          contentStyle: { backgroundColor: colors.background },
-        }}>
-        <Stack.Protected guard={onboarded}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="topic/[id]" options={{ title: '' }} />
-          <Stack.Screen name="phrase/[id]" options={{ title: '' }} />
-          <Stack.Screen name="feedback/[id]" options={{ title: t('reportTitle') }} />
-          <Stack.Screen
-            name="show/[id]"
-            options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
-          />
-        </Stack.Protected>
-        <Stack.Protected guard={!onboarded}>
-          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-        </Stack.Protected>
-      </Stack>
-    </ThemeProvider>
+    <LocaleProvider direction={I18nManager.isRTL ? 'rtl' : 'ltr'}>
+      <ThemeProvider value={navigationTheme}>
+        <StatusBar style={dark ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerTintColor: colors.primary,
+            headerStyle: { backgroundColor: colors.background },
+            headerShadowVisible: false,
+            headerBackButtonDisplayMode: 'minimal',
+            contentStyle: { backgroundColor: colors.background },
+          }}>
+          <Stack.Protected guard={onboarded}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="topic/[id]" options={{ title: '' }} />
+            <Stack.Screen name="phrase/[id]" options={{ title: '' }} />
+            <Stack.Screen name="feedback/[id]" options={{ title: t('reportTitle') }} />
+            <Stack.Screen
+              name="show/[id]"
+              options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
+            />
+          </Stack.Protected>
+          <Stack.Protected guard={!onboarded}>
+            <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+          </Stack.Protected>
+        </Stack>
+      </ThemeProvider>
+    </LocaleProvider>
   );
 }
 
