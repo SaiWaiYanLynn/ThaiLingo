@@ -7,11 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { ThaiText } from '@/components/ThaiText';
 import { getPhrase } from '@/data/content';
-import { colors, minTarget, spacing } from '@/theme/tokens';
+import { minTarget, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 import { baseSizes } from '@/theme/typography';
 
 // FR-07: full-screen Thai text for a local person to read. The screen stays awake while open.
 export default function ShowToLocalScreen() {
+  const { styles, colors } = useStyles();
   useKeepAwake();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -50,7 +52,8 @@ export default function ShowToLocalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.showBackground, paddingHorizontal: spacing.xl },
   close: {
     alignSelf: 'flex-start',
@@ -68,4 +71,5 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center' },
   thai: { textAlign: 'center' },
   english: { color: '#BDBDC6', fontSize: 18, textAlign: 'center' },
-});
+}),
+);

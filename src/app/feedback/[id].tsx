@@ -6,7 +6,8 @@ import { ErrorNote } from '@/components/ErrorNote';
 import { ThaiText } from '@/components/ThaiText';
 import { getPhrase } from '@/data/content';
 import { MAX_MESSAGE_LENGTH, submitFeedback, type FeedbackKind } from '@/services/feedback';
-import { colors, minTarget, radius, spacing } from '@/theme/tokens';
+import { minTarget, radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 const KINDS: { value: FeedbackKind; label: string }[] = [
   { value: 'wrong_translation', label: 'Wrong translation' },
@@ -23,6 +24,7 @@ const ERRORS = {
 
 // Report a problem with one phrase. The report goes to the Supabase backend.
 export default function FeedbackScreen() {
+  const { styles, colors } = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const phrase = getPhrase(id);
@@ -113,7 +115,8 @@ export default function FeedbackScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md },
   phrase: {
@@ -164,4 +167,5 @@ const styles = StyleSheet.create({
   thanks: { alignItems: 'stretch', gap: spacing.sm, marginTop: spacing.lg },
   thanksTitle: { color: colors.text, fontSize: 22, fontWeight: '700', textAlign: 'center' },
   thanksText: { color: colors.textMuted, fontSize: 16, textAlign: 'center' },
-});
+}),
+);

@@ -1,8 +1,9 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { colors } from '@/theme/tokens';
+import { useColors } from '@/theme/useTheme';
 
 export default function TabLayout() {
+  const colors = useColors();
   return (
     <NativeTabs tintColor={colors.primary}>
       <NativeTabs.Trigger name="index">

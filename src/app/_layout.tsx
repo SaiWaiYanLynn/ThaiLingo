@@ -1,17 +1,25 @@
 import { NotoSansThai_400Regular, NotoSansThai_700Bold, useFonts } from '@expo-google-fonts/noto-sans-thai';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
 
 import { FavoritesProvider, useFavorites } from '@/context/FavoritesContext';
 import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 import { SpeechProvider } from '@/context/SpeechContext';
-import { colors } from '@/theme/tokens';
+import { useColors } from '@/theme/useTheme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootNavigator() {
+  const colors = useColors();
+  const dark = useColorScheme() === 'dark';
+  const base = dark ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: { ...base.colors, primary: colors.primary, background: colors.background, card: colors.surface, text: colors.text, border: colors.border },
+  };
   const [fontsLoaded, fontError] = useFonts({ NotoSansThai_400Regular, NotoSansThai_700Bold });
   const { loaded: settingsLoaded, onboarded } = useSettings();
   const { loaded: favoritesLoaded } = useFavorites();
@@ -25,8 +33,8 @@ function RootNavigator() {
   if (!ready) return null;
 
   return (
-    <>
-      <StatusBar style="dark" />
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerTintColor: colors.primary,
@@ -49,7 +57,7 @@ function RootNavigator() {
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
-    </>
+    </ThemeProvider>
   );
 }
 

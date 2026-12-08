@@ -6,8 +6,9 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { useFavorites } from '@/context/FavoritesContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useSpeech } from '@/context/SpeechContext';
-import type { TextSize } from '@/data/types';
-import { colors, minTarget, radius, spacing } from '@/theme/tokens';
+import type { SpeechSpeed, TextSize, ThemeChoice } from '@/data/types';
+import { minTarget, radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 const SIZES: { value: TextSize; label: string }[] = [
   { value: 'small', label: 'Small' },
@@ -15,10 +16,23 @@ const SIZES: { value: TextSize; label: string }[] = [
   { value: 'large', label: 'Large' },
 ];
 
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+const SPEEDS: { value: SpeechSpeed; label: string }[] = [
+  { value: 'slow', label: 'Slow' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'fast', label: 'Fast' },
+];
+
 // FR-11: romanization, text size, reset favorites, About.
 export default function SettingsScreen() {
+  const { styles, colors } = useStyles();
   const insets = useSafeAreaInsets();
-  const { settings, setShowRomanization, setTextSize } = useSettings();
+  const { settings, setShowRomanization, setTextSize, setTheme, setSpeechSpeed } = useSettings();
   const { ids, clear } = useFavorites();
   const { voiceStatus } = useSpeech();
 
@@ -46,21 +60,13 @@ export default function SettingsScreen() {
         </View>
         <View style={styles.divider} />
         <Text style={[styles.label, styles.padTop]}>Text size</Text>
-        <View style={styles.segment} accessibilityRole="radiogroup">
-          {SIZES.map((s) => {
-            const selected = settings.textSize === s.value;
-            return (
-              <Pressable
-                key={s.value}
-                onPress={() => setTextSize(s.value)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                style={[styles.segmentItem, selected && styles.segmentSelected]}>
-                <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{s.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Segmented options={SIZES} value={settings.textSize} onChange={setTextSize} />
+        <View style={styles.divider} />
+        <Text style={[styles.label, styles.padTop]}>Appearance</Text>
+        <Segmented options={THEMES} value={settings.theme} onChange={setTheme} />
+        <View style={styles.divider} />
+        <Text style={[styles.label, styles.padTop]}>Speech speed</Text>
+        <Segmented options={SPEEDS} value={settings.speechSpeed} onChange={setSpeechSpeed} />
       </View>
 
       <View style={styles.card}>
@@ -78,7 +84,7 @@ export default function SettingsScreen() {
       <View style={styles.card}>
         <Text style={styles.about}>ThaiLingo version {Constants.expoConfig?.version ?? '1.0.0'}</Text>
         <Text style={styles.about}>
-          Audio uses your iPhone&apos;s Thai text-to-speech voice
+          Audio uses your phone&apos;s Thai text-to-speech voice
           {voiceStatus === 'missing' ? ' (no Thai voice found on this phone)' : ''}.
         </Text>
         <Text style={styles.about}>
@@ -91,7 +97,37 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const { styles } = useStyles();
+  return (
+    <View style={styles.segment} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const selected = value === o.value;
+        return (
+          <Pressable
+            key={o.value}
+            onPress={() => onChange(o.value)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
+            style={[styles.segmentItem, selected && styles.segmentSelected]}>
+            <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg, gap: spacing.md },
   card: {
@@ -115,4 +151,5 @@ const styles = StyleSheet.create({
   segmentTextSelected: { color: colors.onPrimary, fontWeight: '700' },
   section: { fontSize: 13, color: colors.textMuted, fontWeight: '600', textTransform: 'uppercase', marginTop: spacing.sm },
   about: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
-});
+}),
+);

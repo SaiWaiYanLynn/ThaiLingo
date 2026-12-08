@@ -59,3 +59,11 @@ describe('favorites logic', () => {
     expect(cleanIds('not an array')).toEqual([]);
   });
 });
+
+describe('settings from an older version', () => {
+  it('stay valid without theme and speech speed, so saved choices are kept', () => {
+    expect(isValidSettings({ showRomanization: false, textSize: 'large' })).toBe(true);
+    expect(isValidSettings({ ...DEFAULT_SETTINGS, theme: 'blue' })).toBe(false);
+    expect(isValidSettings({ ...DEFAULT_SETTINGS, speechSpeed: 'warp' })).toBe(false);
+  });
+});

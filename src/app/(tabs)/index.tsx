@@ -1,18 +1,24 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/Icon';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { TopicCard } from '@/components/TopicCard';
+import { useSettings } from '@/context/SettingsContext';
 import { getPhrasesByTopic, getSubtopics, getTopics } from '@/data/content';
 import { useTextSizes } from '@/hooks/useTextSizes';
-import { colors, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 // FR-02: topics in a two-column grid.
 export default function HomeScreen() {
+  const { styles, colors } = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const sizes = useTextSizes();
+  const { setTheme } = useSettings();
+  const dark = useColorScheme() === 'dark';
   const topics = getTopics();
   const rows: (typeof topics)[] = [];
   for (let i = 0; i < topics.length; i += 2) rows.push(topics.slice(i, i + 2));
@@ -21,7 +27,16 @@ export default function HomeScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + 96 }]}>
-      <ScreenTitle size={sizes.title + 8}>ThaiLingo</ScreenTitle>
+      <View style={styles.titleRow}>
+        <ScreenTitle size={sizes.title + 8}>ThaiLingo</ScreenTitle>
+        <Pressable
+          onPress={() => setTheme(dark ? 'light' : 'dark')}
+          accessibilityRole="button"
+          accessibilityLabel={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          style={styles.themeButton}>
+          <Icon name={dark ? 'sun.max.fill' : 'moon.fill'} size={22} color={colors.primary} />
+        </Pressable>
+      </View>
       <Text style={[styles.tagline, { fontSize: sizes.english }]}>Thai phrases and words for travelers.</Text>
       <View style={styles.grid}>
         {rows.map((row) => (
@@ -47,11 +62,15 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: spacing.lg },
   tagline: { color: colors.textMuted, marginBottom: spacing.xl },
   grid: { gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.md },
   filler: { flex: 1 },
-});
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  themeButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+}),
+);

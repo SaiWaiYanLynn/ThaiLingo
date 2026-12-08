@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { colors, minTarget, radius, spacing } from '@/theme/tokens';
+import { minTarget, radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 interface Props {
   icon: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function EmptyState({ icon, message, actionLabel, onAction }: Props) {
+  const { styles, colors } = useStyles();
   return (
     <View style={styles.wrap}>
       <Icon name={icon} size={40} color={colors.textMuted} />
@@ -24,7 +26,8 @@ export function EmptyState({ icon, message, actionLabel, onAction }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   wrap: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
   message: { fontSize: 16, color: colors.textMuted, textAlign: 'center' },
   button: {
@@ -35,4 +38,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '600' },
-});
+}),
+);

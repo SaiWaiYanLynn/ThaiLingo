@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme/tokens';
+import { radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 export function ErrorNote({ message }: { message: string | null }) {
+  const { styles } = useStyles();
   if (!message) return null;
   return (
     <View style={styles.box} accessibilityRole="alert">
@@ -11,13 +13,15 @@ export function ErrorNote({ message }: { message: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   box: {
-    backgroundColor: '#FDECEA',
+    backgroundColor: colors.dangerSurface,
     borderRadius: radius.card,
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.danger,
   },
   text: { color: colors.danger, fontSize: 14 },
-});
+}),
+);

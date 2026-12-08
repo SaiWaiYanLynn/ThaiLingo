@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { colors, minTarget, radius } from '@/theme/tokens';
+import { minTarget, radius } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 interface Props {
   playing: boolean;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function PlayButton({ playing, onPress, label, large }: Props) {
+  const { styles, colors } = useStyles();
   const size = large ? 72 : minTarget;
   return (
     <Pressable
@@ -27,11 +29,13 @@ export function PlayButton({ playing, onPress, label, large }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   button: {
     backgroundColor: colors.primary,
     borderRadius: radius.round,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}),
+);

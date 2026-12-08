@@ -2,7 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import type { Topic } from '@/data/types';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 interface Props {
   topic: Topic;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function TopicCard({ topic, count, countLabel, labelSize, onPress }: Props) {
+  const { styles, colors } = useStyles();
   const danger = topic.id === 'emergency';
   const fg = danger ? colors.onPrimary : colors.primary;
   return (
@@ -38,7 +40,8 @@ export function TopicCard({ topic, count, countLabel, labelSize, onPress }: Prop
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   card: {
     flex: 1,
     minHeight: 140,
@@ -63,4 +66,5 @@ const styles = StyleSheet.create({
   iconWrapDanger: { backgroundColor: 'rgba(255,255,255,0.18)' },
   name: { fontWeight: '700' },
   count: {},
-});
+}),
+);

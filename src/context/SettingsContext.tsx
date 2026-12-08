@@ -1,16 +1,31 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import type { Settings, TextSize } from '@/data/types';
+import { Appearance } from 'react-native';
+
+import type { Settings, SpeechSpeed, TextSize, ThemeChoice } from '@/data/types';
 import { KEYS, readJSON, writeJSON } from '@/storage/storage';
 
-export const DEFAULT_SETTINGS: Settings = { showRomanization: true, textSize: 'normal' };
+export const DEFAULT_SETTINGS: Settings = {
+  showRomanization: true,
+  textSize: 'normal',
+  theme: 'system',
+  speechSpeed: 'medium',
+};
 
 const TEXT_SIZES: TextSize[] = ['small', 'normal', 'large'];
+const THEMES: ThemeChoice[] = ['system', 'light', 'dark'];
+const SPEEDS: SpeechSpeed[] = ['slow', 'medium', 'fast'];
 
 export function isValidSettings(v: unknown): boolean {
   if (typeof v !== 'object' || v === null) return false;
   const s = v as Partial<Settings>;
-  return typeof s.showRomanization === 'boolean' && TEXT_SIZES.includes(s.textSize as TextSize);
+  return (
+    typeof s.showRomanization === 'boolean' &&
+    TEXT_SIZES.includes(s.textSize as TextSize) &&
+    // Settings saved by an older version have no theme or speed. They are still valid.
+    (s.theme === undefined || THEMES.includes(s.theme)) &&
+    (s.speechSpeed === undefined || SPEEDS.includes(s.speechSpeed))
+  );
 }
 
 interface SettingsValue {
@@ -19,6 +34,8 @@ interface SettingsValue {
   onboarded: boolean;
   setShowRomanization: (value: boolean) => void;
   setTextSize: (value: TextSize) => void;
+  setTheme: (value: ThemeChoice) => void;
+  setSpeechSpeed: (value: SpeechSpeed) => void;
   completeOnboarding: () => void;
 }
 
@@ -37,7 +54,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       readJSON<boolean>(KEYS.onboarded, false, (v) => typeof v === 'boolean'),
     ]).then(([s, o]) => {
       if (!active) return;
-      setSettings(s);
+      setSettings({ ...DEFAULT_SETTINGS, ...s });
       setOnboarded(o);
       setLoaded(true);
     });
@@ -45,6 +62,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, []);
+
+  // Applies the choice to the whole app, including native tabs, headers and the keyboard.
+  useEffect(() => {
+    Appearance.setColorScheme?.(settings.theme === 'system' ? 'unspecified' : settings.theme);
+  }, [settings.theme]);
 
   const update = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => {
@@ -61,6 +83,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       onboarded,
       setShowRomanization: (showRomanization) => update({ showRomanization }),
       setTextSize: (textSize) => update({ textSize }),
+      setTheme: (theme) => update({ theme }),
+      setSpeechSpeed: (speechSpeed) => update({ speechSpeed }),
       completeOnboarding: () => {
         setOnboarded(true);
         void writeJSON(KEYS.onboarded, true);

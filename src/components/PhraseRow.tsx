@@ -4,7 +4,8 @@ import { HeartButton } from '@/components/HeartButton';
 import { PlayButton } from '@/components/PlayButton';
 import { ThaiText } from '@/components/ThaiText';
 import type { Phrase } from '@/data/types';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 import type { SizeKey } from '@/theme/typography';
 
 interface Props {
@@ -20,6 +21,7 @@ interface Props {
 
 // Three separate tap areas: text opens detail, play plays audio, heart toggles favorite (spec 8.5).
 export function PhraseRow({ phrase, sizes, showRomanization, playing, favorite, onOpen, onPlay, onToggleFavorite }: Props) {
+  const { styles } = useStyles();
   const en = phrase.meaning.en;
   return (
     <View style={styles.row}>
@@ -43,7 +45,8 @@ export function PhraseRow({ phrase, sizes, showRomanization, playing, favorite, 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -59,4 +62,5 @@ const styles = StyleSheet.create({
   text: { flex: 1, paddingVertical: spacing.xs },
   english: { color: colors.text, fontWeight: '600' },
   roman: { color: colors.textMuted, fontStyle: 'italic' },
-});
+}),
+);

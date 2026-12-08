@@ -12,10 +12,12 @@ import { useSettings } from '@/context/SettingsContext';
 import { getPhrase, getTopic } from '@/data/content';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
 import { useTextSizes } from '@/hooks/useTextSizes';
-import { colors, minTarget, radius, spacing } from '@/theme/tokens';
+import { minTarget, radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 // FR-06 phrase detail.
 export default function PhraseDetailScreen() {
+  const { styles, colors } = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const phrase = getPhrase(id);
@@ -69,7 +71,8 @@ export default function PhraseDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
   card: {
@@ -100,4 +103,5 @@ const styles = StyleSheet.create({
   report: { minHeight: minTarget, alignItems: 'center', justifyContent: 'center' },
   reportText: { color: colors.textMuted, fontSize: 15, textDecorationLine: 'underline' },
   showText: { color: colors.onPrimary, fontSize: 18, fontWeight: '700' },
-});
+}),
+);

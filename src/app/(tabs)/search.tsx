@@ -9,11 +9,13 @@ import { Icon } from '@/components/Icon';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { getAllPhrases } from '@/data/content';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
-import { colors, minTarget, radius, spacing } from '@/theme/tokens';
+import { minTarget, radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 import { searchPhrases } from '@/utils/search';
 
 // FR-10: filter all phrases and words by English, romanization or Thai as the user types.
 export default function SearchScreen() {
+  const { styles, colors } = useStyles();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const { error } = useScreenSpeech();
@@ -58,7 +60,8 @@ export default function SearchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: spacing.lg, gap: spacing.md, paddingBottom: spacing.md },
   field: {
@@ -75,4 +78,5 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 16, color: colors.text, paddingVertical: spacing.sm },
   clear: { width: minTarget, height: minTarget, alignItems: 'center', justifyContent: 'center' },
   list: { paddingHorizontal: spacing.lg, gap: spacing.md },
-});
+}),
+);

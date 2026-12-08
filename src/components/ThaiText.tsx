@@ -1,7 +1,7 @@
 import { Text, type TextProps } from 'react-native';
 
-import { colors } from '@/theme/tokens';
 import { THAI_LINE_HEIGHT, thaiFont } from '@/theme/typography';
+import { useColors } from '@/theme/useTheme';
 
 interface Props extends TextProps {
   size: number;
@@ -10,7 +10,8 @@ interface Props extends TextProps {
 }
 
 // All Thai text goes through this component so the font and line height stay correct (NFR-05).
-export function ThaiText({ size, bold, color = colors.text, style, ...rest }: Props) {
+export function ThaiText({ size, bold, color, style, ...rest }: Props) {
+  const colors = useColors();
   return (
     <Text
       accessibilityLanguage="th-TH"
@@ -19,7 +20,7 @@ export function ThaiText({ size, bold, color = colors.text, style, ...rest }: Pr
           fontFamily: bold ? thaiFont.bold : thaiFont.regular,
           fontSize: size,
           lineHeight: Math.round(size * THAI_LINE_HEIGHT),
-          color,
+          color: color ?? colors.text,
         },
         style,
       ]}

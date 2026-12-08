@@ -2,7 +2,8 @@ import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { colors, minTarget } from '@/theme/tokens';
+import { minTarget } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 interface Props {
   active: boolean;
@@ -12,6 +13,7 @@ interface Props {
 
 // The heart changes shape (outline to filled), not only colour (accessibility rule 8.6).
 export function HeartButton({ active, onPress, label }: Props) {
+  const { styles, colors } = useStyles();
   return (
     <Pressable
       onPress={() => {
@@ -28,6 +30,8 @@ export function HeartButton({ active, onPress, label }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   button: { width: minTarget, height: minTarget, alignItems: 'center', justifyContent: 'center' },
-});
+}),
+);

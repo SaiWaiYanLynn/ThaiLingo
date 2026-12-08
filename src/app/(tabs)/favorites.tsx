@@ -10,10 +10,12 @@ import { useFavorites } from '@/context/FavoritesContext';
 import { getPhrase } from '@/data/content';
 import type { Phrase } from '@/data/types';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
-import { colors, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 // FR-09: favorite phrases, with an empty state.
 export default function FavoritesScreen() {
+  const { styles } = useStyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { ids } = useFavorites();
@@ -44,8 +46,10 @@ export default function FavoritesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: spacing.lg, gap: spacing.md, paddingBottom: spacing.md },
   list: { paddingHorizontal: spacing.lg, gap: spacing.md },
-});
+}),
+);

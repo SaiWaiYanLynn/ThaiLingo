@@ -7,10 +7,12 @@ import { ErrorNote } from '@/components/ErrorNote';
 import { Icon } from '@/components/Icon';
 import { emergencyNumbers, getPhrasesByTopic, getSubtopics, getTopic } from '@/data/content';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
-import { colors, minTarget, radius, spacing } from '@/theme/tokens';
+import { minTarget, radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 // FR-03 topic phrase list, FR-12 emergency numbers.
 export default function TopicScreen() {
+  const { styles, colors } = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const topic = getTopic(id);
   const router = useRouter();
@@ -45,6 +47,7 @@ export default function TopicScreen() {
 }
 
 function EmergencyNumbers() {
+  const { styles, colors } = useStyles();
   return (
     <View style={styles.emergency}>
       <Text style={styles.emergencyTitle}>Emergency numbers in Thailand</Text>
@@ -65,7 +68,8 @@ function EmergencyNumbers() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   subtopic: {
@@ -93,4 +97,5 @@ const styles = StyleSheet.create({
   numberRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTarget },
   numberLabel: { flex: 1, fontSize: 16, color: colors.text },
   number: { fontSize: 20, fontWeight: '800', color: colors.danger },
-});
+}),
+);

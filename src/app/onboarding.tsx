@@ -3,7 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { useSettings } from '@/context/SettingsContext';
-import { colors, minTarget, radius, spacing } from '@/theme/tokens';
+import { minTarget, radius, spacing } from '@/theme/tokens';
+import { createStyles } from '@/theme/useTheme';
 
 const POINTS = [
   { icon: 'speaker.wave.2.fill', title: 'Listen', text: 'Hear each phrase in Thai, even with no internet.' },
@@ -13,6 +14,7 @@ const POINTS = [
 
 // FR-01: shown on first launch only. Start and Skip both finish onboarding.
 export default function OnboardingScreen() {
+  const { styles, colors } = useStyles();
   const insets = useSafeAreaInsets();
   const { completeOnboarding } = useSettings();
 
@@ -45,7 +47,8 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: spacing.xl },
   skip: { position: 'absolute', right: spacing.lg, top: 56, minHeight: minTarget, minWidth: minTarget, justifyContent: 'center', alignItems: 'center', zIndex: 1 },
   skipText: { color: colors.primary, fontSize: 16, fontWeight: '600' },
@@ -60,4 +63,5 @@ const styles = StyleSheet.create({
   pointBody: { fontSize: 15, color: colors.textMuted },
   start: { minHeight: minTarget + 8, borderRadius: radius.round, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   startText: { color: colors.onPrimary, fontSize: 18, fontWeight: '700' },
-});
+}),
+);

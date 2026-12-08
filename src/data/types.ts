@@ -20,9 +20,15 @@ export interface Phrase {
 
 export type TextSize = 'small' | 'normal' | 'large';
 
+export type ThemeChoice = 'system' | 'light' | 'dark';
+
+export type SpeechSpeed = 'slow' | 'medium' | 'fast';
+
 export interface Settings {
   showRomanization: boolean;
   textSize: TextSize;
+  theme: ThemeChoice;
+  speechSpeed: SpeechSpeed;
 }
 
 export interface ContentFile {

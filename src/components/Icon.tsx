@@ -29,6 +29,8 @@ const MATERIAL: Record<string, string> = {
   'text.magnifyingglass': 'search',
   'chevron.right': 'chevron_right',
   'speaker.wave.2.fill': 'volume_up',
+  'sun.max.fill': 'light_mode',
+  'moon.fill': 'dark_mode',
   'stop.fill': 'stop',
   'play.fill': 'play_arrow',
 };
