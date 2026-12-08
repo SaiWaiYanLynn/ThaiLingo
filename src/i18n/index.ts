@@ -19,7 +19,7 @@ const UI: Record<Language, Record<UiKey, string>> = { en, zh, ar, my };
 type Table = { topics: Record<string, string>; phrases: Record<string, string> };
 const CONTENT = translations as Record<Exclude<Language, 'en'>, Table>;
 
-// Anything without a translation (for example the Words entries) falls back to English.
+// Anything without a translation (for example content added online later) falls back to English.
 export function createTranslator(language: Language) {
   const table = language === 'en' ? undefined : CONTENT[language];
   return {

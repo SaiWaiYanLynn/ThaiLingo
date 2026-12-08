@@ -18,9 +18,9 @@ describe('languages', () => {
     });
   });
 
-  it('translates every phrase outside Words and every topic name', () => {
+  it('translates every phrase, word and topic name', () => {
     const topics = [...getTopics(), ...getSubtopics('words')];
-    const phrases = getAllPhrases().filter((p) => !p.topicId.startsWith('w_'));
+    const phrases = getAllPhrases();
     OTHERS.forEach((l) => {
       const table = translations[l] as { topics: Record<string, string>; phrases: Record<string, string> };
       topics.forEach((t) => expect(table.topics[t.id]).toBeTruthy());
@@ -33,7 +33,9 @@ describe('languages', () => {
     expect(chinese.t('phrasesCount', { n: 5 })).toBe('5 条短语');
     expect(chinese.meaning(getPhrase('greet_hello')!)).toBe('你好');
     expect(chinese.topicName(getTopic('food')!)).toBe('餐饮');
-    expect(chinese.meaning(getPhrase('w_verbs1_01')!)).toBe('go');
+    expect(chinese.meaning(getPhrase('w_verbs1_01')!)).toBe('去');
+    // Content added online later has no translation yet.
+    expect(chinese.meaning({ ...getPhrase('w_verbs1_01')!, id: 'new_online' })).toBe('go');
   });
 
   it('finds a phrase by its translated meaning', () => {
