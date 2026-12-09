@@ -44,7 +44,7 @@ To change a phrase, edit `src/data/phrases.json`. To change a word, edit `src/da
 | ID | Feature | Status |
 | --- | --- | --- |
 | FR-01 | First-launch introduction | Built |
-| FR-02 | Home grid of topics (11 topics, including Words with 50 subcategories) | Built |
+| FR-02 | Home grid of topics (14 topics, including Words with 50 subcategories) | Built |
 | FR-03 | Topic phrase list | Built |
 | FR-04 | Phrase card content | Built |
 | FR-05 | Audio, one phrase at a time | Built with text-to-speech |

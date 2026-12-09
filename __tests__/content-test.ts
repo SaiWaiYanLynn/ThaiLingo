@@ -28,7 +28,7 @@ describe('content data', () => {
 
   it('returns the top-level topics in display order, with Words included', () => {
     expect(getTopics().map((t) => t.id)).toEqual([
-      'greetings', 'everyday', 'food', 'taxi', 'directions', 'market', 'services', 'massage', 'sweet', 'words', 'emergency',
+      'greetings', 'everyday', 'immigration', 'registration', 'university', 'food', 'taxi', 'directions', 'market', 'services', 'massage', 'sweet', 'words', 'emergency',
     ]);
   });
 
