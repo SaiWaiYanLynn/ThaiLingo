@@ -1,4 +1,3 @@
-import { setAudioModeAsync } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -11,19 +10,13 @@ import { useI18n } from '@/i18n';
 const LANGUAGE = 'th-TH';
 export const SPEECH_RATES: Record<SpeechSpeed, number> = { slow: 0.55, medium: 0.85, fast: 1.15 };
 
-// The Slow button plays one phrase slower than the Settings speed, without changing the setting.
-// If Settings is already slow, it goes slower still so the button always sounds different.
-export const SLOW_ONCE_RATE = 0.55;
-export const SLOWER_RATE = 0.4;
-export const slowKey = (id: string) => `${id}:slow`;
-
 export type ThaiVoiceStatus = 'unknown' | 'available' | 'missing';
 
 interface SpeechValue {
   playingId: string | null;
   error: string | null;
   voiceStatus: ThaiVoiceStatus;
-  toggle: (id: string, thai: string, slow?: boolean) => void;
+  toggle: (id: string, thai: string) => void;
   stop: () => void;
   clearError: () => void;
 }
@@ -37,18 +30,12 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   const playingRef = useRef<string | null>(null);
   const { t } = useI18n();
   const voiceMissing = t(Platform.OS === 'ios' ? 'voiceMissingIos' : 'voiceMissingOther');
-  const speed = useSettings().settings.speechSpeed;
-  const rate = SPEECH_RATES[speed];
+  const rate = SPEECH_RATES[useSettings().settings.speechSpeed];
 
   const setPlaying = (id: string | null) => {
     playingRef.current = id;
     setPlayingId(id);
   };
-
-  // Speech only starts when the user taps, so it may play even when the iPhone silent switch is on.
-  useEffect(() => {
-    setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
-  }, []);
 
   // Check once whether the phone has a Thai voice.
   useEffect(() => {
@@ -74,11 +61,9 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   }, [stop]);
 
   const toggle = useCallback(
-    (id: string, thai: string, slow = false) => {
-      // Normal play uses the id as key, slow play uses id:slow, so each button shows its own state.
-      const key = slow ? slowKey(id) : id;
+    (id: string, thai: string) => {
       // Tapping the playing phrase stops it. Starting a new one stops the old one first (FR-05).
-      if (playingRef.current === key) {
+      if (playingRef.current === id) {
         stop();
         return;
       }
@@ -89,14 +74,14 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         return;
       }
       setError(null);
-      setPlaying(key);
+      setPlaying(id);
       const finish = () => {
-        if (playingRef.current === key) setPlaying(null);
+        if (playingRef.current === id) setPlaying(null);
       };
       try {
         Speech.speak(thai, {
           language: LANGUAGE,
-          rate: slow ? (speed === 'slow' ? SLOWER_RATE : SLOW_ONCE_RATE) : rate,
+          rate,
           onDone: finish,
           onStopped: finish,
           onError: () => {
@@ -109,7 +94,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         setError(voiceMissing);
       }
     },
-    [stop, voiceStatus, rate, speed, voiceMissing],
+    [stop, voiceStatus, rate, voiceMissing],
   );
 
   const value = useMemo<SpeechValue>(

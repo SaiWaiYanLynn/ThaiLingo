@@ -23,7 +23,7 @@ const ERRORS = {
   server: 'fbServer',
 } as const;
 
-// Report a problem with one phrase. The report goes to the Cloudflare Worker backend.
+// Report a problem with one phrase. The report goes to the Supabase backend.
 export default function FeedbackScreen() {
   const { styles, colors } = useStyles();
   const { t, meaning } = useI18n();
