@@ -6,9 +6,11 @@ import { ErrorNote } from '@/components/ErrorNote';
 import { HeartButton } from '@/components/HeartButton';
 import { Icon } from '@/components/Icon';
 import { PlayButton } from '@/components/PlayButton';
+import { SlowButton } from '@/components/SlowButton';
 import { ThaiText } from '@/components/ThaiText';
 import { useFavorites } from '@/context/FavoritesContext';
 import { useSettings } from '@/context/SettingsContext';
+import { slowKey } from '@/context/SpeechContext';
 import { getPhrase, getTopic } from '@/data/content';
 import { useScreenSpeech } from '@/hooks/useScreenSpeech';
 import { useTextSizes } from '@/hooks/useTextSizes';
@@ -52,6 +54,7 @@ export default function PhraseDetailScreen() {
         ) : null}
         <View style={styles.actions}>
           <PlayButton large playing={playingId === phrase.id} onPress={() => togglePlay(phrase.id, phrase.thai)} label={text} />
+          <SlowButton playing={playingId === slowKey(phrase.id)} onPress={() => togglePlay(phrase.id, phrase.thai, true)} label={text} />
           <HeartButton active={isFavorite(phrase.id)} onPress={() => toggle(phrase.id)} label={text} />
         </View>
       </View>

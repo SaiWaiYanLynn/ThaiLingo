@@ -7,13 +7,14 @@ import { scaledSizes } from '@/theme/typography';
 const phrase = getPhrase('taxi_meter')!;
 
 async function setup(showRomanization = true) {
-  const handlers = { onOpen: jest.fn(), onPlay: jest.fn(), onToggleFavorite: jest.fn() };
+  const handlers = { onOpen: jest.fn(), onPlay: jest.fn(), onPlaySlow: jest.fn(), onToggleFavorite: jest.fn() };
   await render(
     <PhraseRow
       phrase={phrase}
       sizes={scaledSizes('normal')}
       showRomanization={showRomanization}
       playing={false}
+      playingSlow={false}
       favorite={false}
       {...handlers}
     />,
@@ -40,7 +41,9 @@ describe('PhraseRow', () => {
     await fireEvent.press(await screen.findByLabelText('Play audio: Please use the meter'));
     await fireEvent.press(screen.getByLabelText('Add to favorites: Please use the meter'));
     await fireEvent.press(screen.getByTestId('phrase-open-taxi_meter'));
+    await fireEvent.press(screen.getByLabelText('Play slowly: Please use the meter'));
     expect(h.onPlay).toHaveBeenCalledTimes(1);
+    expect(h.onPlaySlow).toHaveBeenCalledTimes(1);
     expect(h.onToggleFavorite).toHaveBeenCalledTimes(1);
     expect(h.onOpen).toHaveBeenCalledTimes(1);
   });

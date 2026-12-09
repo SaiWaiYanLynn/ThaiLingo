@@ -5,7 +5,7 @@ const input = { phraseId: 'taxi_meter', kind: 'wrong_translation' as const, mess
 describe('submitFeedback', () => {
   const config = { url: 'https://api.example.com' };
 
-  it('returns not_configured without Supabase keys', async () => {
+  it('returns not_configured without an API address', async () => {
     await expect(submitFeedback(input, {})).resolves.toEqual({ ok: false, reason: 'not_configured' });
   });
 

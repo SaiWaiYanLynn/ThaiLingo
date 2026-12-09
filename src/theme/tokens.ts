@@ -13,6 +13,8 @@ export const lightColors = {
   onPrimary: '#FFFFFF',
   showBackground: '#111111',
   showText: '#FFFFFF',
+  showMuted: '#BDBDC6',
+  showBorder: '#555555',
 };
 
 export type Colors = typeof lightColors;
@@ -31,6 +33,8 @@ export const darkColors: Colors = {
   onPrimary: '#121640',
   showBackground: '#111111',
   showText: '#FFFFFF',
+  showMuted: '#BDBDC6',
+  showBorder: '#555555',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

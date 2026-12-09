@@ -12,6 +12,18 @@ const bundled: ContentFile = {
   phrases: files.flatMap((f) => f.phrases),
 };
 
+// A short fingerprint of the content built into this app version. It changes whenever the built-in
+// phrases change. contentSync saves it with each download, so a download saved by an older app version
+// is never used instead of newer built-in content.
+export function getBundleId(): string {
+  let hash = 5381;
+  for (const p of bundled.phrases) {
+    const text = `${p.id}|${p.thai}|${p.meaning.en}`;
+    for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+  }
+  return `${bundled.phrases.length}-${(hash >>> 0).toString(36)}`;
+}
+
 function index(content: ContentFile, version: number | null) {
   return {
     version,

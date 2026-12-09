@@ -53,6 +53,16 @@ describe('content sync', () => {
     expect(getPhrase('taxi_meter')).toBeDefined();
   });
 
+  it('ignores a copy saved by another app version and downloads again', async () => {
+    await AsyncStorage.setItem('thailingo:content', JSON.stringify({ ...content, bundleId: 'old-app' }));
+    await loadSavedContent();
+    expect(getContentVersion()).toBeNull();
+    const fetchMock = reply(200, content);
+    global.fetch = fetchMock as unknown as typeof fetch;
+    await expect(syncContent(url)).resolves.toBe('updated');
+    expect(fetchMock.mock.calls[0][1].headers).toEqual({});
+  });
+
   it('does nothing without an API address', async () => {
     await expect(syncContent('')).resolves.toBe('skipped');
   });
