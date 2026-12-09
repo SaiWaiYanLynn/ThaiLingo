@@ -1,12 +1,9 @@
-import Constants from 'expo-constants';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { useFavorites } from '@/context/FavoritesContext';
 import { useSettings } from '@/context/SettingsContext';
-import { useSpeech } from '@/context/SpeechContext';
-import { getContentVersion } from '@/data/content';
 import type { SpeechSpeed, TextSize, ThemeChoice } from '@/data/types';
 import { LANGUAGES, useI18n, type UiKey } from '@/i18n';
 import { minTarget, radius, spacing } from '@/theme/tokens';
@@ -30,18 +27,16 @@ const SPEEDS: { value: SpeechSpeed; label: UiKey }[] = [
   { value: 'fast', label: 'fast' },
 ];
 
-// FR-11: romanization, text size, reset favorites, About.
+// FR-11: romanization, text size, reset favorites.
 export default function SettingsScreen() {
   const { styles, colors } = useStyles();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const { settings, setShowRomanization, setTextSize, setTheme, setSpeechSpeed, setLanguage } = useSettings();
   const { ids, clear } = useFavorites();
-  const { voiceStatus } = useSpeech();
 
   const labelled = <T extends string>(options: { value: T; label: UiKey }[]) =>
     options.map((o) => ({ value: o.value, label: t(o.label) }));
-  const version = getContentVersion();
 
   const confirmReset = () =>
     Alert.alert(t('resetTitle'), t('resetBody'), [
@@ -90,19 +85,6 @@ export default function SettingsScreen() {
           <Text style={[styles.label, { color: colors.danger }]}>{t('resetFavorites')}</Text>
           <Text style={styles.muted}>{t('saved', { n: ids.length })}</Text>
         </Pressable>
-      </View>
-
-      <Text style={styles.section}>{t('about')}</Text>
-      <View style={styles.card}>
-        <Text style={styles.about}>{t('version', { v: Constants.expoConfig?.version ?? '1.0.0' })}</Text>
-        <Text style={styles.about}>
-          {t('contentSource', { x: version === null ? t('builtIn') : t('onlineVersion', { n: version }) })}
-        </Text>
-        <Text style={styles.about}>{t('audioAbout')}</Text>
-        {voiceStatus === 'missing' ? <Text style={styles.about}>{t('noThaiVoice')}</Text> : null}
-        <Text style={styles.about}>{t('accuracy')}</Text>
-        <Text style={styles.about}>{t('romanApprox')}</Text>
-        <Text style={styles.about}>{t('madeBy')}</Text>
       </View>
     </ScrollView>
   );
@@ -160,7 +142,5 @@ const useStyles = createStyles((colors) =>
   segmentSelected: { backgroundColor: colors.primary },
   segmentText: { fontSize: 15, color: colors.text },
   segmentTextSelected: { color: colors.onPrimary, fontWeight: '700' },
-  section: { fontSize: 13, color: colors.textMuted, fontWeight: '600', textTransform: 'uppercase', marginTop: spacing.sm },
-  about: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
 }),
 );
